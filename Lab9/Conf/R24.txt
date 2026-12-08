@@ -1,0 +1,157 @@
+
+version 15.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R24
+!
+boot-start-marker
+boot-end-marker
+!
+no aaa new-model
+clock timezone EKB 5 0
+mmi polling-interval 60
+no mmi auto-configure
+no mmi pvc
+mmi snmp-timeout 180
+!
+ip cef
+ipv6 unicast-routing
+ipv6 cef
+!
+multilink bundle-name authenticated
+!
+redundancy
+!
+interface Loopback0
+ no shutdown
+ ip address 10.250.24.250 255.255.255.255
+ ipv6 address FD00::FF04:18/128
+ ipv6 router isis 100
+!
+interface Ethernet0/0
+ no shutdown
+ ip address 10.0.18.10 255.255.255.252
+ ipv6 address FE80::18 link-local
+ ipv6 address FD00::1522/124
+!
+interface Ethernet0/1
+ no shutdown
+ ip address 10.0.20.9 255.255.255.252
+ ip router isis 100
+ ipv6 address FE80::18 link-local
+ ipv6 address FD00::2401:1/112
+ ipv6 router isis 100
+ isis network point-to-point 
+!
+interface Ethernet0/2
+ no shutdown
+ ip address 10.0.20.5 255.255.255.252
+ ip router isis 100
+ ipv6 address FE80::18 link-local
+ ipv6 address FD00::2302:2/112
+ ipv6 router isis 100
+ isis network point-to-point 
+!
+interface Ethernet0/3
+ no shutdown
+ ip address 10.0.20.14 255.255.255.252
+ ipv6 address FE80::18 link-local
+ ipv6 address FD00::1831/124
+!
+interface Ethernet1/0
+ no shutdown
+ no ip address
+ shutdown
+!
+interface Ethernet1/1
+ no shutdown
+ no ip address
+ shutdown
+!
+interface Ethernet1/2
+ no shutdown
+ no ip address
+ shutdown
+!
+interface Ethernet1/3
+ no shutdown
+ no ip address
+ shutdown
+!
+router isis 100
+ net 49.0024.0102.5002.4250.00
+ is-type level-2-only
+ authentication mode md5
+ metric-style wide
+ log-adjacency-changes
+ passive-interface default
+ no passive-interface Ethernet0/1
+ no passive-interface Ethernet0/2
+ no passive-interface Loopback0
+ !
+ address-family ipv6
+  multi-topology
+ exit-address-family
+!
+router bgp 520
+ bgp router-id 10.250.24.250
+ bgp log-neighbor-changes
+ neighbor 10.0.18.9 remote-as 301
+ neighbor 10.0.20.13 remote-as 2042
+ neighbor 10.250.23.250 remote-as 520
+ neighbor 10.250.23.250 update-source Loopback0
+ neighbor 10.250.25.250 remote-as 520
+ neighbor 10.250.25.250 update-source Loopback0
+ neighbor FD00::1521 remote-as 301
+ neighbor FD00::1832 remote-as 2042
+ neighbor FD00::FF04:17 remote-as 520
+ neighbor FD00::FF04:17 update-source Loopback0
+ neighbor FD00::FF04:19 remote-as 520
+ neighbor FD00::FF04:19 update-source Loopback0
+ !
+ address-family ipv4
+  network 10.250.24.250 mask 255.255.255.255
+  neighbor 10.0.18.9 activate
+  neighbor 10.0.20.13 activate
+  neighbor 10.250.23.250 activate
+  neighbor 10.250.23.250 next-hop-self
+  neighbor 10.250.25.250 activate
+  neighbor 10.250.25.250 next-hop-self
+  no neighbor FD00::1521 activate
+  no neighbor FD00::1832 activate
+  no neighbor FD00::FF04:17 activate
+  no neighbor FD00::FF04:19 activate
+ exit-address-family
+ !
+ address-family ipv6
+  network FD00::FF04:18/128
+  neighbor FD00::1521 activate
+  neighbor FD00::1521 soft-reconfiguration inbound
+  neighbor FD00::1832 activate
+  neighbor FD00::1832 soft-reconfiguration inbound
+  neighbor FD00::FF04:17 activate
+  neighbor FD00::FF04:17 next-hop-self
+  neighbor FD00::FF04:17 soft-reconfiguration inbound
+  neighbor FD00::FF04:19 activate
+  neighbor FD00::FF04:19 next-hop-self
+  neighbor FD00::FF04:19 soft-reconfiguration inbound
+ exit-address-family
+!
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+!!
+control-plane
+
+line con 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ login
+ transport input none
+!
+end
