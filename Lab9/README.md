@@ -28,8 +28,35 @@ R21 e0/0 ipv6 address fd00::1501/124
 На R21 анонсируем сеть от Lo0 network fd00::ff03:0015/128                         
 
 / ************************************** конфигурация R14 ********************* /                      
-
-
+interface Loopback0              
+ no shutdown             
+ ip address 10.250.14.250 255.255.255.255            
+ ip ospf 10 area 0              
+ ipv6 address FD00::FF00:E/128               
+ ipv6 ospf 30 area 0               
+!                 
+interface Ethernet0/2              
+ no shutdown               
+ description to_R22               
+ ip address 10.0.16.1 255.255.255.252              
+ ipv6 address FE80::E link-local                 
+ ipv6 address FD00::1602/124           
+!                       
+router bgp 1001                        
+ bgp router-id 10.250.14.250                   
+ bgp log-neighbor-changes                     
+ neighbor FD00::1601 remote-as 101                    
+ !                               
+ address-family ipv4                     
+  no neighbor FD00::1601 activate                                 
+ exit-address-family                       
+ !                            
+ address-family ipv6                       
+  network FD00::FF00:E/128                 
+  neighbor FD00::1601 activate                          
+  neighbor FD00::1601 soft-reconfiguration inbound                      
+ exit-address-family                     
+!                   
 / ********************************** end конфигурация R14 ********************* /                        
 
 
