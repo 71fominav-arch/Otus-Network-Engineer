@@ -12,3 +12,77 @@
 8. Все сети IPv6 в лабораторной работе должны иметь связность между собой.
 
 ![Схема сети](./IPv6.png)
+
+
+### 1.  Настроите eBGP IPv6 unicast между офисом Москва и двумя провайдерами - Киторн и Ламас.
+
+Киторн. R22 e0/1  ------------ e0/1 R21 Ламас           
+Согласно схеме сеть между интерфейсами fd00::1610/124
+R22 e0/1 ipv6 address fd00::1611/124
+R21 e0/1 ipv6 address fd00::1612/124
+На R22 анонсируем сеть от Lo0 network fd00::ff02:0016/128
+На R21 анонсируем сеть от Lo0 network fd00::ff03:0015/128
+
+/ ************************************** конфигурация R21 ********************* /                      
+interface Loopback0                        
+ no shutdown                     
+ ip address 10.250.21.250 255.255.255.255                         
+ ipv6 address FD00::FF03:15/128                              
+!
+interface Ethernet0/1                           
+ no shutdown                      
+ ip address 10.0.18.5 255.255.255.252                       
+ ipv6 address FE80::15 link-local                  
+ ipv6 address FD00::1612/124             
+ !                    
+ !                
+router bgp 301               
+ bgp router-id 10.250.21.250               
+ bgp log-neighbor-changes                 
+ neighbor FD00::1611 remote-as 101              
+ !                 
+ address-family ipv4                
+  no neighbor FD00::1611 activate             
+ exit-address-family              
+ !                
+ address-family ipv6            
+  network FD00::FF03:15/128                
+  neighbor FD00::1611 activate               
+  neighbor FD00::1611 soft-reconfiguration inbound             
+ exit-address-family               
+!
+
+/ ********************************** end конфигурация R21 ********************* /                    
+/ ************************************** конфигурация R22 ********************* /                      
+interface Loopback0               
+ no shutdown           
+ ip address 10.250.22.250 255.255.255.255         
+ ipv6 address FD00::FF02:16/128           
+!          
+interface Ethernet0/1         
+ no shutdown          
+ ip address 10.0.18.6 255.255.255.252            
+ ipv6 address FE80::16 link-local          
+ ipv6 address FD00::1611/124              
+!                  
+router bgp 101           
+ bgp router-id 10.250.22.250             
+ bgp log-neighbor-changes           
+ neighbor FD00::1612 remote-as 301                  
+ !                
+ address-family ipv4                 
+  no neighbor FD00::1612 activate                
+ exit-address-family                     
+ !                    
+ address-family ipv6                  
+  network FD00::FF02:16/128                   
+  neighbor FD00::1612 activate                      
+  neighbor FD00::1612 soft-reconfiguration inbound                    
+ exit-address-family                      
+!                 
+/ ********************************** end конфигурация R22 ********************* /                
+
+
+
+
+
