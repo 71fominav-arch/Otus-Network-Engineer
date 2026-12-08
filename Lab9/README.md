@@ -58,11 +58,97 @@ router bgp 1001
  exit-address-family                     
 !                   
 / ********************************** end конфигурация R14 ********************* /                        
-
-
-
-
-
+/ ************************************** конфигурация R22 ********************* /                      
+interface Loopback0                    
+ no shutdown                 
+ ip address 10.250.22.250 255.255.255.255              
+ ipv6 address FD00::FF02:16/128               
+!                 
+interface Ethernet0/0                
+ no shutdown                      
+ ip address 10.0.16.2 255.255.255.252                 
+ ipv6 address FE80::16 link-local                 
+ ipv6 address FD00::1601/124               
+!                
+router bgp 101                     
+ bgp router-id 10.250.22.250                
+ bgp log-neighbor-changes                 
+ neighbor FD00::1602 remote-as 1001                
+ !                    
+ address-family ipv4                      
+  no neighbor FD00::1602 activate                        
+ exit-address-family                     
+ !                              
+ address-family ipv6                         
+  network FD00::FF02:16/128                         
+  neighbor FD00::1602 activate                          
+  neighbor FD00::1602 soft-reconfiguration inbound                     
+ exit-address-family                      
+!                  
+/ ********************************** end конфигурация R22 ********************* /                
+/ ************************************** конфигурация R15 ********************* /                      
+interface Loopback0                
+ no shutdown                
+ ip address 10.250.15.250 255.255.255.255              
+ ip ospf 10 area 0               
+ ipv6 address FD00::FF00:F/128                
+ ipv6 ospf 30 area 0                    
+!               
+interface Ethernet0/2           
+ no shutdown               
+ description to_R21               
+ ip address 10.0.18.1 255.255.255.252               
+ ipv6 address FE80::F link-local                   
+ ipv6 address FD00::1502/124                  
+!                      
+router bgp 1001               
+ bgp router-id 10.250.15.250               
+ bgp log-neighbor-changes                  
+ neighbor FD00::1501 remote-as 301                        
+ !                        
+ address-family ipv4           
+  no neighbor FD00::1501 activate                 
+ exit-address-family                   
+ !                     
+ address-family ipv6                
+  network FD00::FF00:F/128                             
+  neighbor FD00::1501 activate                 
+  neighbor FD00::1501 soft-reconfiguration inbound                 
+ exit-address-family                 
+!                  
+/ ********************************** end конфигурация R15 ********************* /                        
+/ ************************************** конфигурация R21 ********************* /                      
+!               
+interface Loopback0               
+ no shutdown              
+ ip address 10.250.21.250 255.255.255.255            
+ ipv6 address FD00::FF03:15/128           
+!               
+interface Ethernet0/0             
+ no shutdown            
+ ip address 10.0.18.2 255.255.255.252             
+ ipv6 address FE80::15 link-local               
+ ipv6 address FD00::1501/124             
+!                 
+router bgp 301
+ bgp router-id 10.250.21.250            
+ bgp log-neighbor-changes            
+ neighbor FD00::1502 remote-as 1001                
+ !                    
+ address-family ipv4                               
+  network 10.250.21.250 mask 255.255.255.255                
+  no neighbor FD00::1502 activate                 
+ exit-address-family               
+ !                   
+ address-family ipv6                   
+  network FD00::FF03:15/128                     
+  neighbor FD00::1502 activate              
+  neighbor FD00::1502 soft-reconfiguration inbound              
+ exit-address-family                       
+!                   
+/ ********************************** end конфигурация R21 ********************* /                
+##### Результат: Соединения установлены. Сети передаются.                 
+                                    
 ### 2.  Настроите eBGP IPv6 unicast между провайдерами Киторн и Ламас.                       
 
 Киторн. R22 e0/1  ------------ e0/1 R21 Ламас               
