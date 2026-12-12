@@ -1025,6 +1025,6 @@ Total number of prefixes 2
 
 
 ### Конфигурации устройств           
-![Конфигурации](./Conf/README.md)
+[Конфигурации](./Conf/README.md)
 
 
