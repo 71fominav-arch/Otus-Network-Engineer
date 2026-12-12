@@ -217,8 +217,74 @@ router bgp 101
 !                 
 / ********************************** end конфигурация R22 ********************* /                
 
-### 3.  Настроите eBGP IPv6 unicast между Ламас и Триада.                 
+### 3.  Настроите eBGP IPv6 unicast между Ламас и Триада. Настроите eBGP IPv6 unicast между Киторн и Триада.                 
 
+Ламас. R21 e0/2  ------------ e0/0 R24 Триада               
+Согласно схеме сеть между интерфейсами fd00::1520/124              
+R21 e0/2 ipv6 address fd00::1521/124            
+R24 e0/0 ipv6 address fd00::1522/124                  
+На R21 анонсируем сеть от Lo0 network fd00::ff03:0015/128              
+На R24 анонсируем сеть от Lo0 network fd00::ff04:0018/128                
+
+/ ************************************** конфигурация R21 ********************* /                      
+interface Loopback0                        
+ no shutdown                     
+ ip address 10.250.21.250 255.255.255.255                         
+ ipv6 address FD00::FF03:15/128                              
+!                        
+interface Ethernet0/2                     
+ no shutdown                            
+ ip address 10.0.18.9 255.255.255.252                     
+ ipv6 address FE80::15 link-local                    
+ ipv6 address FD00::1521/124                    
+ !                
+router bgp 301               
+ bgp router-id 10.250.21.250               
+ bgp log-neighbor-changes                 
+ neighbor FD00::1522 remote-as 520              
+ !                 
+ address-family ipv4                
+  no neighbor FD00::1522 activate             
+ exit-address-family              
+ !                
+ address-family ipv6            
+  network FD00::FF03:15/128                
+  neighbor FD00::1522 activate               
+  neighbor FD00::1522 soft-reconfiguration inbound             
+ exit-address-family               
+!
+
+/ ********************************** end конфигурация R21 ********************* /                    
+/ ************************************** конфигурация R24 ********************* /                      
+!                        
+interface Loopback0                     
+ no shutdown                        
+ ip address 10.250.24.250 255.255.255.255                     
+ ipv6 address FD00::FF04:18/128                      
+ ipv6 router isis 100                              
+!                          
+interface Ethernet0/0                               
+ no shutdown                         
+ ip address 10.0.18.10 255.255.255.252                     
+ ipv6 address FE80::18 link-local                        
+ ipv6 address FD00::1522/124                                  
+!                  
+router bgp 520                  
+ bgp router-id 10.250.24.250                     
+ bgp log-neighbor-changes                              
+ neighbor FD00::1521 remote-as 301                                      
+ !                   
+ address-family ipv4                         
+  no neighbor FD00::1521 activate                         
+ exit-address-family                    
+ !
+ address-family ipv6
+  network FD00::FF04:18/128
+  neighbor FD00::1521 activate
+  neighbor FD00::1521 soft-reconfiguration inbound                           
+ exit-address-family                        
+!
+/ ********************************** end конфигурация R24 ********************* /                
 
 
 
