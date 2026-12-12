@@ -473,15 +473,86 @@ router bgp 520
 
 ### 5. Организуете IPv6 unicast связность между пограничными роутерами офисов Москва и С.-Петербург.                          
 
-Поскольку связность между Москвой и С-Петербург уже организована через Китор---Триада, Ламас----Триада, что-то настраивать не нужно.               
+Поскольку связность между Москвой и С-Петербург уже организована через Москва---Китор---Триада---С.Петербург, Москва---Ламас----Триада---С.Питербург, что-то настраивать не нужно.               
 
 ### 6. Настроите iBGP IPv6 unicast в офисе Москва между маршрутизаторами R14 и R15.                         
 AS 1001 Москва. R14 e0/1  ------------ e0/1 R15 Москва AS 1001                            
 Согласно схеме сеть между интерфейсами fd00::0e10/124              
 R14 e0/1 ipv6 address fd00::0e11/124            
-R15 e0/1 ipv6 address fd00::0e12/124                  
+R15 e0/1 ipv6 address fd00::0e12/124                    
+Связность между маршрутизаторами организована с помощью протокола ospfv3, Lo0 уже анонсированы внутри автономной системы, поэтому соединение через Lo0         
+R14 Lo0 ipv6 address fd00::ff00:e/124            
+R15 Lo0 ipv6 address fd00::ff00:f/124                    
 На R14 анонсируем сеть от Lo0 network fd00::ff01:0012/128              
 На R15 анонсируем сеть от Lo0 network fd00::ff04:0018/128                
-
-
+!                   
+!                                       
+/ ************************************** конфигурация R14 ********************* /                      
+interface Loopback0              
+ no shutdown             
+ ip address 10.250.14.250 255.255.255.255            
+ ip ospf 10 area 0              
+ ipv6 address FD00::FF00:E/128               
+ ipv6 ospf 30 area 0               
+!                 
+interface Ethernet0/1                
+ no shutdown             
+ description to_R15            
+ ip address 10.0.0.45 255.255.255.252             
+ ip ospf 10 area 0             
+ ipv6 address FE80::E link-local              
+ ipv6 address FD00::E11/124             
+ ipv6 ospf 30 area 0             
+!               
+router bgp 1001                
+ bgp router-id 10.250.14.250               
+ bgp log-neighbor-changes               
+ neighbor FD00::FF00:F remote-as 1001                 
+ neighbor FD00::FF00:F update-source Loopback0              
+ !             
+ address-family ipv4                
+  no neighbor FD00::FF00:F activate                  
+ exit-address-family               
+ !                
+ address-family ipv6               
+  network FD00::FF00:E/128                
+  neighbor FD00::FF00:F activate                 
+  neighbor FD00::FF00:F soft-reconfiguration inbound              
+ exit-address-family                
+!                     
+/ ********************************** end конфигурация R14 ********************* /                             
+/ ************************************** конфигурация R15 ********************* /                      
+interface Loopback0                
+ no shutdown                
+ ip address 10.250.15.250 255.255.255.255              
+ ip ospf 10 area 0               
+ ipv6 address FD00::FF00:F/128                
+ ipv6 ospf 30 area 0                    
+!
+interface Ethernet0/1              
+ no shutdown               
+ description to_R14            
+ ip address 10.0.0.46 255.255.255.252             
+ ip ospf 10 area 0              
+ ipv6 address FE80::F link-local             
+ ipv6 address FD00::E12/124                
+ ipv6 ospf 30 area 0                    
+!                         
+router bgp 1001                 
+ bgp router-id 10.250.15.250                         
+ bgp log-neighbor-changes             
+ neighbor FD00::FF00:E remote-as 1001                   
+ neighbor FD00::FF00:E update-source Loopback0               
+ !                
+ address-family ipv4                               
+  no neighbor FD00::FF00:E activate                         
+ exit-address-family                         
+ !                             
+ address-family ipv6                     
+  network FD00::FF00:F/128                  
+  neighbor FD00::FF00:E activate                  
+  neighbor FD00::FF00:E soft-reconfiguration inbound                  
+ exit-address-family                
+!                             
+/ ********************************** end конфигурация R15 ********************* /                                       
 
