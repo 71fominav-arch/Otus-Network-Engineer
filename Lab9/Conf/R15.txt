@@ -114,6 +114,7 @@ router bgp 1001
   network FD00::FF00:F/128
   neighbor FD00::1501 activate
   neighbor FD00::1501 soft-reconfiguration inbound
+  neighbor FD00::1501 filter-list 100 out
   neighbor FD00::FF00:E activate
   neighbor FD00::FF00:E soft-reconfiguration inbound
  exit-address-family

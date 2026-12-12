@@ -129,12 +129,15 @@ router bgp 2042
   network FD00::FF01:12/128
   neighbor FD00::1831 activate
   neighbor FD00::1831 soft-reconfiguration inbound
+  neighbor FD00::1831 filter-list 100 out
   neighbor FD00::1A31 activate
   neighbor FD00::1A31 soft-reconfiguration inbound
+  neighbor FD00::1a31 filter-list 100 out
  exit-address-family
 !
 ip forward-protocol nd
 !
+ip as-path access-list 100 permit ^$
 !
 no ip http server
 no ip http secure-server
