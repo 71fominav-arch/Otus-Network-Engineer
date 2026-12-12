@@ -820,13 +820,13 @@ B   FD00::FF01:12/128 [20/0]  / ** Lo0 R18
 B   FD00::FF02:16/128 [20/0]  / ** Lo0 R22                  
      via FE80::16, Ethernet0/2                   
 B   FD00::FF03:15/128 [20/0]  / ** Lo0 R21                   
-     via FE80::16, Ethernet0/2
+     via FE80::16, Ethernet0/2                          
 B   FD00::FF04:17/128 [20/0]  / ** Lo0 R23             
      via FE80::16, Ethernet0/2                
 B   FD00::FF04:18/128 [20/0]  / ** Lo0 R24                  
      via FE80::16, Ethernet0/2                 
 B   FD00::FF04:19/128 [20/0]  / ** Lo0 R25
-     via FE80::16, Ethernet0/2
+     via FE80::16, Ethernet0/2                              
 B   FD00::FF04:1A/128 [20/0]  / ** Lo0 R26
      via FE80::16, Ethernet0/2                
 L   FF00::/8 [0/0]                 
@@ -875,18 +875,18 @@ B   FD00::FF00:F/128 [20/0]    / ** Lo0 R15
      via FE80::18, Ethernet0/2              
 D   FD00::FF01:0/120 [90/1024640]                 
      via FE80::16, Ethernet0/0               
-     via FE80::17, Ethernet0/1               
-LC  FD00::FF01:12/128 [0/0]              
-     via Loopback0, receive               
-B   FD00::FF02:16/128 [20/0]   / ** Lo0 R22            
+     via FE80::17, Ethernet0/1                 
+LC  FD00::FF01:12/128 [0/0]                       
+     via Loopback0, receive                   
+B   FD00::FF02:16/128 [20/0]   / ** Lo0 R22                     
      via FE80::18, Ethernet0/2              
-B   FD00::FF03:15/128 [20/0]   / ** Lo0 R21                 
-     via FE80::18, Ethernet0/2
-B   FD00::FF04:17/128 [20/0]   / ** Lo0 R23       
-     via FE80::18, Ethernet0/2       
-B   FD00::FF04:18/128 [20/0]   / ** Lo0 R24             
-     via FE80::18, Ethernet0/2           
-B   FD00::FF04:19/128 [20/0]   / ** Lo0 R25         
+B   FD00::FF03:15/128 [20/0]   / ** Lo0 R21                          
+     via FE80::18, Ethernet0/2                      
+B   FD00::FF04:17/128 [20/0]   / ** Lo0 R23               
+     via FE80::18, Ethernet0/2                
+B   FD00::FF04:18/128 [20/0]   / ** Lo0 R24                     
+     via FE80::18, Ethernet0/2                   
+B   FD00::FF04:19/128 [20/0]   / ** Lo0 R25                   
      via FE80::18, Ethernet0/2            
 B   FD00::FF04:1A/128 [20/0]   / ** Lo0 R26           
      via FE80::1A, Ethernet0/3             
