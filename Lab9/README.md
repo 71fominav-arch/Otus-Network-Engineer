@@ -559,12 +559,126 @@ router bgp 1001
 
 ### 7. Настроите iBGP IPv6 unicast в провайдере Триада, с использованием RR.                      
 
-В автономной системе AS520 
+В автономной системе AS520 4 роутера. R23 и R25 будут RR. R24 и R26 клиенты.
+Параметры RR.
+bgp cluster-id 10.250.250.250
+Связность в автономной системе организована с помощью протокола ISIS. Анонсируются транзитные сети и Lo0.          
+iBGP peer Lo0 роутеров. 
 
+Настройки роутеров.                   
 
-
-
-
+/ ************************************** конфигурация R23 Триада ********************* /                      
+interface Loopback0               
+ no shutdown             
+ ip address 10.250.23.250 255.255.255.255             
+ ipv6 address FD00::FF04:17/128           
+ ipv6 router isis 100            
+!             
+router bgp 520           
+ bgp router-id 10.250.23.250            
+ bgp cluster-id 10.250.250.250                    
+ bgp log-neighbor-changes             
+ neighbor RR-CLIENTS-ipv6 peer-group            
+ neighbor RR-CLIENTS-ipv6 remote-as 520                  
+ neighbor RR-CLIENTS-ipv6 update-source Loopback0              
+ neighbor FD00::FF04:18 peer-group RR-CLIENTS-ipv6             
+ neighbor FD00::FF04:19 remote-as 520               
+ neighbor FD00::FF04:19 update-source Loopback0            
+ neighbor FD00::FF04:1A peer-group RR-CLIENTS-ipv6                 
+ !                      
+ address-family ipv6             
+  network FD00::FF04:17/128               
+  neighbor RR-CLIENTS-ipv6 route-reflector-client             
+  neighbor RR-CLIENTS-ipv6 next-hop-self                            
+  neighbor FD00::FF04:18 activate              
+  neighbor FD00::FF04:19 activate             
+  neighbor FD00::FF04:19 next-hop-self             
+  neighbor FD00::FF04:1A activate                    
+ exit-address-family                 
+/ ********************************** end конфигурация R23 ********************* /                               
+/ ************************************** конфигурация R25 Триада ********************* /                      
+interface Loopback0                   
+ no shutdown                
+ ip address 10.250.25.250 255.255.255.255              
+ ipv6 address FD00::FF04:19/128              
+ ipv6 router isis 100             
+!             
+router bgp 520               
+ bgp router-id 10.250.25.250             
+ bgp cluster-id 10.250.250.250            
+ bgp log-neighbor-changes          
+ neighbor RR-CLIENTS-ipv6 peer-group                 
+ neighbor RR-CLIENTS-ipv6 remote-as 520             
+ neighbor RR-CLIENTS-ipv6 update-source Loopback0           
+ neighbor FD00::FF04:17 remote-as 520            
+ neighbor FD00::FF04:17 update-source Loopback0               
+ neighbor FD00::FF04:18 peer-group RR-CLIENTS-ipv6              
+ neighbor FD00::FF04:1A peer-group RR-CLIENTS-ipv6                
+ !                  
+ address-family ipv6               
+  network FD00::FF04:19/128           
+  neighbor RR-CLIENTS-ipv6 route-reflector-client            
+  neighbor RR-CLIENTS-ipv6 next-hop-self            
+  neighbor FD00::FF04:17 activate               
+  neighbor FD00::FF04:17 next-hop-self            
+  neighbor FD00::FF04:18 activate                 
+  neighbor FD00::FF04:1A activate             
+ exit-address-family                     
+!                     
+/ ********************************** end конфигурация R25 ********************* /                             
+/ ************************************** конфигурация R24 Триада ********************* /                      
+!                        
+interface Loopback0                     
+ no shutdown                        
+ ip address 10.250.24.250 255.255.255.255                     
+ ipv6 address FD00::FF04:18/128                      
+ ipv6 router isis 100                              
+!                  
+router bgp 520
+ bgp router-id 10.250.24.250                
+ bgp log-neighbor-changes                      
+ neighbor FD00::FF04:17 remote-as 520  / ***************** связь только с RR                   
+ neighbor FD00::FF04:17 update-source Loopback0                   
+ neighbor FD00::FF04:19 remote-as 520  / ***************** связь только с RR         
+ neighbor FD00::FF04:19 update-source Loopback0                           
+ !
+ address-family ipv6                
+  network FD00::FF04:18/128                    
+  neighbor FD00::FF04:17 activate             
+  neighbor FD00::FF04:17 next-hop-self           
+  neighbor FD00::FF04:17 soft-reconfiguration inbound          
+  neighbor FD00::FF04:19 activate         
+  neighbor FD00::FF04:19 next-hop-self              
+  neighbor FD00::FF04:19 soft-reconfiguration inbound            
+ exit-address-family              
+ !                       
+/ ********************************** end конфигурация R24 ********************* /               
+/ ************************************** конфигурация R26 Триада ********************* /                      
+!               
+interface Loopback0          
+ no shutdown              
+ ip address 10.250.26.250 255.255.255.255               
+ ipv6 address FD00::FF04:1A/128              
+ ipv6 router isis 100            
+!                         
+router bgp 520              
+ bgp router-id 10.250.26.250           
+ bgp log-neighbor-changes               
+ neighbor FD00::FF04:17 remote-as 520             
+ neighbor FD00::FF04:17 update-source Loopback0             
+ neighbor FD00::FF04:19 remote-as 520             
+ neighbor FD00::FF04:19 update-source Loopback0         
+ !           
+ address-family ipv6
+  network FD00::FF04:1A/128                  
+  neighbor FD00::FF04:17 activate            
+  neighbor FD00::FF04:17 next-hop-self            
+  neighbor FD00::FF04:17 soft-reconfiguration inbound             
+  neighbor FD00::FF04:19 activate             
+  neighbor FD00::FF04:19 next-hop-self              
+  neighbor FD00::FF04:19 soft-reconfiguration inbound            
+ exit-address-family                                   
+/ ********************************** end конфигурация R26 ********************* /                                  
 
 
 
