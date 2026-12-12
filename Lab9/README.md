@@ -954,14 +954,77 @@ Packet sent with a source address of FD00::702
 Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms                
                             
 / **************end SW4 ********************************** /          
+                         
+/ ***************** R14 ********************************** /                  
+R14#show bgp ipv6 unicast neighbors fd00::1601 advertised-routes              
+BGP table version is 13, local router ID is 10.250.14.250             
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal,            
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter,          
+              x best-external, a additional-path, c RIB-compressed,         
+Origin codes: i - IGP, e - EGP, ? - incomplete            
+RPKI validation codes: V valid, I invalid, N Not found          
+                
+     Network          Next Hop            Metric LocPrf Weight Path               
+ *>  FD00::600/119    ::                       0         32768 i            
+ *>  FD00::FF00:E/128 ::                       0         32768 i                 
+ r>i FD00::FF00:F/128 FD00::FF00:F             0    100      0 i            
+                   
+Total number of prefixes 3            
+                          
+/ *************** end R14 ******************************** /               
+/ ***************** R15 ********************************** /                        
+R15#show bgp ipv6 unicast neighbors fd00::1501 advertised-routes                 
+BGP table version is 12, local router ID is 10.250.15.250                 
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal,             
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter,             
+              x best-external, a additional-path, c RIB-compressed,           
+Origin codes: i - IGP, e - EGP, ? - incomplete           
+RPKI validation codes: V valid, I invalid, N Not found                 
+                   
+     Network          Next Hop            Metric LocPrf Weight Path              
+ *>  FD00::600/119    ::                       0         32768 i               
+ r>i FD00::FF00:E/128 FD00::FF00:E             0    100      0 i               
+ *>  FD00::FF00:F/128 ::                       0         32768 i               
+                    
+Total number of prefixes 3                   
+                        
+/ *************** end R15 ******************************** /                      
+/ ***************** R18 ********************************** /                     
+R18#show bgp ipv6 unicast neighbors fd00::1831 advertised-routes                   
+BGP table version is 12, local router ID is 10.250.18.250                   
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal,                 
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter,              
+              x best-external, a additional-path, c RIB-compressed,               
+Origin codes: i - IGP, e - EGP, ? - incomplete               
+RPKI validation codes: V valid, I invalid, N Not found                 
+                
+     Network          Next Hop            Metric LocPrf Weight Path                
+ *>  FD00::800/119    FE80::17           1541120         32768 ?                  
+ *>  FD00::FF01:12/128                  
+                       ::                       0         32768 i               
+                
+Total number of prefixes 2                   
+R18#show bgp ipv6 unicast neighbors fd00::1a31 advertised-routes                
+BGP table version is 12, local router ID is 10.250.18.250                 
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal,              
+              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter,               
+              x best-external, a additional-path, c RIB-compressed,               
+Origin codes: i - IGP, e - EGP, ? - incomplete                 
+RPKI validation codes: V valid, I invalid, N Not found                
+                   
+     Network          Next Hop            Metric LocPrf Weight Path                   
+ *>  FD00::800/119    FE80::17           1541120         32768 ?                
+ *>  FD00::FF01:12/128                     
+                       ::                       0         32768 i               
+                   
+Total number of prefixes 2                     
+                           
+/ *************** end R18 ******************************** /                       
+
+##### Все сети доступны. Работа выполнена.                      
 
 
-
-
-
-
-
-
-
+### Конфигурации устройств           
+![Конфигурации](./Conf/README.md)
 
 
