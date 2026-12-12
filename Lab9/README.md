@@ -216,17 +216,18 @@ router bgp 101
  exit-address-family                      
 !                 
 / ********************************** end конфигурация R22 ********************* /                
+##### Результат: Соединения установлены. Сети передаются.                      
 
 ### 3.  Настроите eBGP IPv6 unicast между Ламас и Триада. Настроите eBGP IPv6 unicast между Киторн и Триада.                 
-
-Ламас. R21 e0/2  ------------ e0/0 R24 Триада               
+#### Ламас и Триада                   
+AS 301 Ламас. R21 e0/2  ------------ e0/0 R24 Триада AS 520              
 Согласно схеме сеть между интерфейсами fd00::1520/124              
 R21 e0/2 ipv6 address fd00::1521/124            
 R24 e0/0 ipv6 address fd00::1522/124                  
 На R21 анонсируем сеть от Lo0 network fd00::ff03:0015/128              
 На R24 анонсируем сеть от Lo0 network fd00::ff04:0018/128                
 
-/ ************************************** конфигурация R21 ********************* /                      
+/ ************************************** конфигурация R21 Ламас ********************* /                      
 interface Loopback0                        
  no shutdown                     
  ip address 10.250.21.250 255.255.255.255                         
@@ -255,7 +256,7 @@ router bgp 301
 !
 
 / ********************************** end конфигурация R21 ********************* /                    
-/ ************************************** конфигурация R24 ********************* /                      
+/ ************************************** конфигурация R24 Триада ********************* /                      
 !                        
 interface Loopback0                     
  no shutdown                        
@@ -278,13 +279,209 @@ router bgp 520
   no neighbor FD00::1521 activate                         
  exit-address-family                    
  !
- address-family ipv6
-  network FD00::FF04:18/128
-  neighbor FD00::1521 activate
-  neighbor FD00::1521 soft-reconfiguration inbound                           
- exit-address-family                        
+ address-family ipv6                        
+  network FD00::FF04:18/128                    
+  neighbor FD00::1521 activate                      
+  neighbor FD00::1521 soft-reconfiguration inbound                                             
+ exit-address-family                                           
+!                      
+/ ********************************** end конфигурация R24 ********************* /        
+#### Киторн Триада
+AS 101 Киторн. R22 e0/2  ------------ e0/0 R23 Триада AS 520              
+Согласно схеме сеть между интерфейсами fd00::1620/124              
+R22 e0/2 ipv6 address fd00::1621/124            
+R23 e0/0 ipv6 address fd00::1622/124                  
+На R22 анонсируем сеть от Lo0 network fd00::ff02:0016/128              
+На R23 анонсируем сеть от Lo0 network fd00::ff04:0017/128                
+/ ************************************** конфигурация R22 Киторн ********************* /                      
+interface Loopback0               
+ no shutdown           
+ ip address 10.250.22.250 255.255.255.255         
+ ipv6 address FD00::FF02:16/128           
+!          
+interface Ethernet0/2            
+ no shutdown              
+ ip address 10.0.16.5 255.255.255.252              
+ ipv6 address FE80::16 link-local                
+ ipv6 address FD00::1621/124                 
+!                  
+router bgp 101           
+ bgp router-id 10.250.22.250             
+ bgp log-neighbor-changes           
+ neighbor FD00::1622 remote-as 520                  
+ !                
+ address-family ipv4                 
+  no neighbor FD00::1622 activate                
+ exit-address-family                     
+ !                    
+ address-family ipv6                  
+  network FD00::FF02:16/128                   
+  neighbor FD00::1622 activate                      
+  neighbor FD00::1622 soft-reconfiguration inbound                    
+ exit-address-family                      
+!                 
+
+/ ********************************** end конфигурация R22 ********************* /                    
+/ ************************************** конфигурация R23 Триада ********************* /                      
+interface Loopback0               
+ no shutdown             
+ ip address 10.250.23.250 255.255.255.255             
+ ipv6 address FD00::FF04:17/128           
+ ipv6 router isis 100            
 !
-/ ********************************** end конфигурация R24 ********************* /                
+interface Ethernet0/0            
+ no shutdown            
+ ip address 10.0.16.6 255.255.255.252             
+ ipv6 address FE80::17 link-local             
+ ipv6 address FD00::1622/124              
+!                             
+router bgp 520               
+ bgp router-id 10.250.23.250              
+ bgp cluster-id 10.250.250.250              
+ bgp log-neighbor-changes                
+ neighbor FD00::1621 remote-as 101                          
+ !                     
+ address-family ipv4                    
+  no neighbor FD00::1621 activate                       
+ exit-address-family                        
+ !                           
+ address-family ipv6                      
+  network FD00::FF04:17/128                  
+  neighbor FD00::1621 activate
+  neighbor FD00::1621 soft-reconfiguration inbound                       
+ exit-address-family                        
+!                            
+/ ********************************** end конфигурация R23 ********************* /                       
+##### Результат: Соединения установлены. Сети передаются.                     
+
+
+### 4.Настроите eBGP IPv6 unicast между офисом С.-Петербург и провайдером Триада.             
+Согласно схеме между устройствами два соединения                                           
+              
+AS 2042 Ламас. R18 e0/2  ------------ e0/3 R24 Триада AS 520              
+Согласно схеме сеть между интерфейсами fd00::1830/124              
+R18 e0/2 ipv6 address fd00::1832/124            
+R24 e0/3 ipv6 address fd00::1831/124                  
+AS 2042 Ламас. R18 e0/2  ------------ e0/3 R26 Триада AS 520              
+Согласно схеме сеть между интерфейсами fd00::1a30/124              
+R18 e0/2 ipv6 address fd00::1a32/124            
+R26 e0/3 ipv6 address fd00::1a31/124                  
+На R18 анонсируем сеть от Lo0 network fd00::ff01:0012/128              
+На R24 анонсируем сеть от Lo0 network fd00::ff04:0018/128                
+На R26 анонсируем сеть от Lo0 network fd00::ff04:001a/128                
+
+/ ************************************** конфигурация R18 С-Петербург ********************* /                      
+interface Loopback0             
+ no shutdown                
+ ip address 10.250.18.250 255.255.255.255             
+ ipv6 address FD00::FF01:12/128           
+!             
+interface Ethernet0/2           
+ no shutdown              
+ ip address 10.0.20.13 255.255.255.252              
+ ipv6 address FE80::12 link-local               
+ ipv6 address FD00::1832/124          
+!              
+interface Ethernet0/3             
+ no shutdown               
+ ip address 10.0.20.33 255.255.255.252              
+ ipv6 address FE80::12 link-local            
+ ipv6 address FD00::1A32/124              
+!               
+router bgp 2042              
+ bgp router-id 10.250.18.250             
+ bgp log-neighbor-changes                       
+ neighbor FD00::1831 remote-as 520                  
+ neighbor FD00::1A31 remote-as 520             
+ !                
+ address-family ipv4                
+  no neighbor FD00::1831 activate               
+  no neighbor FD00::1A31 activate              
+ exit-address-family                   
+ !               
+ address-family ipv6            
+  network FD00::FF01:12/128             
+  neighbor FD00::1831 activate            
+  neighbor FD00::1831 soft-reconfiguration inbound              
+  neighbor FD00::1A31 activate            
+  neighbor FD00::1A31 soft-reconfiguration inbound               
+ exit-address-family                  
+!                      
+/ ********************************** end конфигурация R18 ********************* /                        
+
+/ ************************************** конфигурация R24 Триада ********************* /                      
+!                        
+interface Loopback0                     
+ no shutdown                        
+ ip address 10.250.24.250 255.255.255.255                     
+ ipv6 address FD00::FF04:18/128                      
+ ipv6 router isis 100                              
+!                          
+interface Ethernet0/3              
+ no shutdown                
+ ip address 10.0.20.14 255.255.255.252             
+ ipv6 address FE80::18 link-local               
+ ipv6 address FD00::1831/124              
+!                  
+router bgp 520                  
+ bgp router-id 10.250.24.250                     
+ bgp log-neighbor-changes                              
+ neighbor FD00::1831 remote-as 2042                                      
+ !                   
+ address-family ipv4                         
+  no neighbor FD00::1831 activate                         
+ exit-address-family                    
+ !
+ address-family ipv6                        
+  network FD00::FF04:18/128                    
+  neighbor FD00::1831 activate                      
+  neighbor FD00::1831 soft-reconfiguration inbound                                             
+ exit-address-family                                           
+!                      
+/ ********************************** end конфигурация R24 ********************* /        
+/ ************************************** конфигурация R26 Триада ********************* /                      
+!               
+interface Loopback0          
+ no shutdown              
+ ip address 10.250.26.250 255.255.255.255               
+ ipv6 address FD00::FF04:1A/128              
+ ipv6 router isis 100            
+!                
+interface Ethernet0/3                
+ no shutdown                
+ ip address 10.0.20.34 255.255.255.252                   
+ ipv6 address FE80::1A link-local                  
+ ipv6 address FD00::1A31/124                 
+!                         
+router bgp 520                    
+ bgp router-id 10.250.26.250                
+ bgp log-neighbor-changes                
+ neighbor FD00::1A32 remote-as 2042               
+ !                 
+ address-family ipv4                 
+  no neighbor FD00::1A32 activate                                 
+ exit-address-family                 
+ !                   
+ address-family ipv6                   
+  network FD00::FF04:1A/128
+  neighbor FD00::1A32 activate                   
+  neighbor FD00::1A32 soft-reconfiguration inbound               
+ exit-address-family               
+!                      
+/ ********************************** end конфигурация R26 ********************* /                           
+##### Результат: Соединения установлены. Сети передаются.                     
+
+### 5. Организуете IPv6 unicast связность между пограничными роутерами офисов Москва и С.-Петербург.                          
+
+Поскольку связность между Москвой и С-Петербург уже организована через Китор---Триада, Ламас----Триада, что-то настраивать не нужно.               
+
+### 6. Настроите iBGP IPv6 unicast в офисе Москва между маршрутизаторами R14 и R15.                         
+AS 1001 Москва. R14 e0/1  ------------ e0/1 R15 Москва AS 1001                            
+Согласно схеме сеть между интерфейсами fd00::0e10/124              
+R14 e0/1 ipv6 address fd00::0e11/124            
+R15 e0/1 ipv6 address fd00::0e12/124                  
+На R14 анонсируем сеть от Lo0 network fd00::ff01:0012/128              
+На R15 анонсируем сеть от Lo0 network fd00::ff04:0018/128                
 
 
 
