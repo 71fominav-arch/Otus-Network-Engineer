@@ -678,12 +678,282 @@ router bgp 520
   neighbor FD00::FF04:19 next-hop-self              
   neighbor FD00::FF04:19 soft-reconfiguration inbound            
  exit-address-family                                   
-/ ********************************** end конфигурация R26 ********************* /                                  
+/ ********************************** end конфигурация R26 ********************* /                     
+##### Результат: Соединения установлены. Сети передаются.                     
+                      
+### 8. Все сети IPv6 в лабораторной работе должны иметь связность между собой.
 
+В автономной системе Москва есть две пользовательские сети fd00::0600/120, fd00::0700.
+Сети анонсированы на SW4 и SW5 с помощью ospfv3. Для того чтобы анонсировать сети наружу прописываем маршрут на R14 и R15
+ipv6 route FD00::600/119 Null0   это суммарный маршрут двух сетей
+router bgp 1001
+address-family ipv6
+  network FD00::600/119
+exit-address-family
+Прописали маршрут и анонсировали сеть. 
+В таблице маршрутизации R14 и R15 будет 3 маршрута, любой пакет, который придет из вне будет отправлен по более точному маршруту.
+SW4 и SW5 получают от R14 и R15 маршрут по умолчанию через ospfv3.
+/ ******************************** R14 ***************************/                     
 
+R14#show ipv6 route             
+IPv6 Routing Table - default - 35 entries            
+Codes: C - Connected, L - Local, S - Static, U - Per-user Static route                  
+       B - BGP, HA - Home Agent, MR - Mobile Router, R - RIP               
+       H - NHRP, I1 - ISIS L1, I2 - ISIS L2, IA - ISIS interarea            
+       IS - ISIS summary, D - EIGRP, EX - EIGRP external, NM - NEMO             
+       ND - ND Default, NDp - ND Prefix, DCE - Destination, NDr - Redirect             
+       O - OSPF Intra, OI - OSPF Inter, OE1 - OSPF ext 1, OE2 - OSPF ext 2              
+       ON1 - OSPF NSSA ext 1, ON2 - OSPF NSSA ext 2, la - LISP alt               
+       lr - LISP site-registrations, ld - LISP dyn-eid, a - Application              
+S   FD00::600/119 [1/0]               
+     via Null0, directly connected              
+O   FD00::600/120 [110/21]            
+     via FE80::C, Ethernet0/0                
+O   FD00::700/120 [110/21]         
+     via FE80::C, Ethernet0/0              
+/ *********************************** end R14 *********************/
 
+В автономной системе С.-Петербург есть две пользовательские сети fd00::0800/120, fd00::0900.
+Сети анонсированы на SW9 и SW10 с помощью eigrp. Для того чтобы анонсировать сети наружу, настраиваем redistrubute.
+                   
+ipv6 prefix-list BGP-TO-EIGRP-V6 seq 10 permit FD00::600/119               
+ipv6 prefix-list BGP-TO-EIGRP-V6 seq 20 permit FD00::FF00:E/128              
+ipv6 prefix-list BGP-TO-EIGRP-V6 seq 30 permit FD00::FF00:F/128            
+ipv6 prefix-list BGP-TO-EIGRP-V6 seq 40 permit FD00::FF02:16/128            
+ipv6 prefix-list BGP-TO-EIGRP-V6 seq 50 permit FD00::FF03:15/128         
+ipv6 prefix-list BGP-TO-EIGRP-V6 seq 60 permit FD00::FF04:17/128          
+ipv6 prefix-list BGP-TO-EIGRP-V6 seq 70 permit FD00::FF04:18/128             
+ipv6 prefix-list BGP-TO-EIGRP-V6 seq 80 permit FD00::FF04:19/128           
+ipv6 prefix-list BGP-TO-EIGRP-V6 seq 90 permit FD00::FF04:1A/128               
+!              
+ipv6 prefix-list EIGRP-TO-BGP-V6 seq 10 permit FD00::800/119                                 
+!                
+route-map RM-BGP-TO-EIGRP-V6 permit 10             
+ match ipv6 address prefix-list BGP-TO-EIGRP-V6            
+!                  
+route-map RM-EIGRP-TO-BGP-V6 permit 10           
+ match ipv6 address prefix-list EIGRP-TO-BGP-V6              
+!                          
+router bgp 2042
+address-family ipv6
+redistribute eigrp 200 route-map RM-EIGRP-TO-BGP-V6  / * Выполняем редистриб из eigrp 
+exit-address-family
+end
+router eigrp Piter
+address-family ipv6 unicast autonomous-system 200
+topology base
+   redistribute bgp 2042 metric 10000 100 255 1 1500 route-map RM-BGP-TO-EIGRP-V6  / * Выполняем редистриб из bgp
+  exit-af-topology
+  eigrp router-id 10.250.18.250
+ exit-address-family
+end
 
+##### Проверка 
 
+/ ******************** R14 ******************************* /                                 
+R14#show ipv6 route               
+IPv6 Routing Table - default - 35 entries                   
+Codes: C - Connected, L - Local, S - Static, U - Per-user Static route               
+       B - BGP, HA - Home Agent, MR - Mobile Router, R - RIP               
+       H - NHRP, I1 - ISIS L1, I2 - ISIS L2, IA - ISIS interarea                
+       IS - ISIS summary, D - EIGRP, EX - EIGRP external, NM - NEMO                
+       ND - ND Default, NDp - ND Prefix, DCE - Destination, NDr - Redirect               
+       O - OSPF Intra, OI - OSPF Inter, OE1 - OSPF ext 1, OE2 - OSPF ext 2               
+       ON1 - OSPF NSSA ext 1, ON2 - OSPF NSSA ext 2, la - LISP alt                 
+       lr - LISP site-registrations, ld - LISP dyn-eid, a - Application               
+S   FD00::600/119 [1/0]              
+     via Null0, directly connected              
+O   FD00::600/120 [110/21]          
+     via FE80::C, Ethernet0/0                  
+O   FD00::700/120 [110/21]             
+     via FE80::C, Ethernet0/0                 
+B   FD00::800/119 [20/0]    / ****** пользовательская сеть С.Петербург           
+     via FE80::16, Ethernet0/2              
+O   FD00::C00/124 [110/20]               
+     via FE80::C, Ethernet0/0             
+O   FD00::C10/124 [110/20]           
+     via FE80::C, Ethernet0/0            
+O   FD00::C30/124 [110/20]             
+     via FE80::C, Ethernet0/0            
+O   FD00::D00/124 [110/21]                
+     via FE80::C, Ethernet0/0                   
+O   FD00::D10/124 [110/21]                 
+     via FE80::C, Ethernet0/0
+C   FD00::E00/124 [0/0]               
+     via Ethernet0/0, directly connected            
+L   FD00::E01/128 [0/0]                 
+     via Ethernet0/0, receive              
+C   FD00::E10/124 [0/0]                 
+     via Ethernet0/1, directly connected           
+L   FD00::E11/128 [0/0]             
+     via Ethernet0/1, receive            
+C   FD00::E30/124 [0/0]                
+     via Ethernet0/3, directly connected            
+L   FD00::E31/128 [0/0]              
+     via Ethernet0/3, receive             
+O   FD00::F00/124 [110/30]             
+     via FE80::C, Ethernet0/0            
+OI  FD00::F30/124 [110/20]                
+     via FE80::F, Ethernet0/1             
+C   FD00::1600/124 [0/0]               
+     via Ethernet0/2, directly connected              
+L   FD00::1602/128 [0/0]            
+     via Ethernet0/2, receive               
+O   FD00::FF00:4/128 [110/20]               
+     via FE80::C, Ethernet0/0           
+O   FD00::FF00:5/128 [110/20]          
+     via FE80::C, Ethernet0/0            
+O   FD00::FF00:C/128 [110/10]            
+     via FE80::C, Ethernet0/0            
+O   FD00::FF00:D/128 [110/20]           
+     via FE80::C, Ethernet0/0            
+LC  FD00::FF00:E/128 [0/0]              
+     via Loopback0, receive              
+O   FD00::FF00:F/128 [110/10]          
+     via FE80::F, Ethernet0/1            
+O   FD00::FF00:13/128 [110/10]            
+     via FE80::13, Ethernet0/3             
+OI  FD00::FF00:14/128 [110/20]             
+     via FE80::F, Ethernet0/1               
+B   FD00::FF01:12/128 [20/0]  / ** Lo0 R18                  
+     via FE80::16, Ethernet0/2                   
+B   FD00::FF02:16/128 [20/0]  / ** Lo0 R22                  
+     via FE80::16, Ethernet0/2                   
+B   FD00::FF03:15/128 [20/0]  / ** Lo0 R21                   
+     via FE80::16, Ethernet0/2
+B   FD00::FF04:17/128 [20/0]  / ** Lo0 R23             
+     via FE80::16, Ethernet0/2                
+B   FD00::FF04:18/128 [20/0]  / ** Lo0 R24                  
+     via FE80::16, Ethernet0/2                 
+B   FD00::FF04:19/128 [20/0]  / ** Lo0 R25
+     via FE80::16, Ethernet0/2
+B   FD00::FF04:1A/128 [20/0]  / ** Lo0 R26
+     via FE80::16, Ethernet0/2                
+L   FF00::/8 [0/0]                 
+     via Null0, receive                  
+
+/ ******************** end R14 *************************** /                          
+                         
+/ ******************** R18 ******************************* /                         
+R18#show ipv6 route                    
+IPv6 Routing Table - default - 22 entries             
+Codes: C - Connected, L - Local, S - Static, U - Per-user Static route              
+       B - BGP, HA - Home Agent, MR - Mobile Router, R - RIP            
+       H - NHRP, I1 - ISIS L1, I2 - ISIS L2, IA - ISIS interarea           
+       IS - ISIS summary, D - EIGRP, EX - EIGRP external, NM - NEMO            
+       ND - ND Default, NDp - ND Prefix, DCE - Destination, NDr - Redirect         
+       O - OSPF Intra, OI - OSPF Inter, OE1 - OSPF ext 1, OE2 - OSPF ext 2           
+       ON1 - OSPF NSSA ext 1, ON2 - OSPF NSSA ext 2, la - LISP alt            
+       lr - LISP site-registrations, ld - LISP dyn-eid, a - Application           
+B   FD00::600/119 [20/0]        / ** Пользовательские сети Москва      
+     via FE80::18, Ethernet0/2            
+D   FD00::800/119 [90/1541120]            
+     via FE80::17, Ethernet0/1               
+     via FE80::16, Ethernet0/0              
+D   FD00::1000/119 [90/1536000]                    
+     via FE80::16, Ethernet0/0               
+     via FE80::17, Ethernet0/1             
+C   FD00::1200/124 [0/0]              
+     via Ethernet0/0, directly connected              
+L   FD00::1201/128 [0/0]            
+     via Ethernet0/0, receive           
+C   FD00::1210/124 [0/0]                
+     via Ethernet0/1, directly connected                   
+L   FD00::1211/128 [0/0]                     
+     via Ethernet0/1, receive             
+C   FD00::1830/124 [0/0]                  
+     via Ethernet0/2, directly connected          
+L   FD00::1832/128 [0/0]              
+     via Ethernet0/2, receive                 
+C   FD00::1A30/124 [0/0]                  
+     via Ethernet0/3, directly connected            
+L   FD00::1A32/128 [0/0]                 
+     via Ethernet0/3, receive             
+B   FD00::FF00:E/128 [20/0]    / ** Lo0 R14          
+     via FE80::18, Ethernet0/2               
+B   FD00::FF00:F/128 [20/0]    / ** Lo0 R15             
+     via FE80::18, Ethernet0/2              
+D   FD00::FF01:0/120 [90/1024640]                 
+     via FE80::16, Ethernet0/0               
+     via FE80::17, Ethernet0/1               
+LC  FD00::FF01:12/128 [0/0]              
+     via Loopback0, receive               
+B   FD00::FF02:16/128 [20/0]   / ** Lo0 R22            
+     via FE80::18, Ethernet0/2              
+B   FD00::FF03:15/128 [20/0]   / ** Lo0 R21                 
+     via FE80::18, Ethernet0/2
+B   FD00::FF04:17/128 [20/0]   / ** Lo0 R23       
+     via FE80::18, Ethernet0/2       
+B   FD00::FF04:18/128 [20/0]   / ** Lo0 R24             
+     via FE80::18, Ethernet0/2           
+B   FD00::FF04:19/128 [20/0]   / ** Lo0 R25         
+     via FE80::18, Ethernet0/2            
+B   FD00::FF04:1A/128 [20/0]   / ** Lo0 R26           
+     via FE80::1A, Ethernet0/3             
+L   FF00::/8 [0/0]            
+     via Null0, receive             
+                          
+/ **************** end R18 ******************************* /    
+
+#####  Проверка доступности хостов 
+/ **************** SW4 *********************************** /             
+SW4#ping ipv6 fd00::0802 source fd00::0602    / ** Пользовательская сеть С.Петербург                       
+Type escape sequence to abort.             
+Sending 5, 100-byte ICMP Echos to FD00::802, timeout is 2 seconds:            
+Packet sent with a source address of FD00::602             
+!!!!!             
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/2/3 ms              
+SW4#ping ipv6 fd00::0902 source fd00::0702    / ** Пользовательская сеть С.Петербург                       
+Type escape sequence to abort.               
+Sending 5, 100-byte ICMP Echos to FD00::902, timeout is 2 seconds:            
+Packet sent with a source address of FD00::702              
+!!!!!               
+Success rate is 100 percent (5/5), round-trip min/avg/max = 2/2/3 ms        
+SW4#             
+SW4#ping ipv6 fd00::ff01:12 source fd00::0702  / ** R18               
+Type escape sequence to abort.               
+Sending 5, 100-byte ICMP Echos to FD00::FF01:12, timeout is 2 seconds:            
+Packet sent with a source address of FD00::702            
+!!!!!             
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms           
+SW4#ping ipv6 fd00::ff04:17 source fd00::0702   / ** R23                        
+Type escape sequence to abort.              
+Sending 5, 100-byte ICMP Echos to FD00::FF04:17, timeout is 2 seconds:            
+Packet sent with a source address of FD00::702             
+!!!!!           
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms           
+SW4#ping ipv6 fd00::ff04:18 source fd00::0702    / ** R24                          
+Type escape sequence to abort.           
+Sending 5, 100-byte ICMP Echos to FD00::FF04:18, timeout is 2 seconds:          
+Packet sent with a source address of FD00::702            
+!!!!!               
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/4 ms             
+SW4#ping ipv6 fd00::ff04:19 source fd00::0702    / ** R25                       
+Type escape sequence to abort.              
+Sending 5, 100-byte ICMP Echos to FD00::FF04:19, timeout is 2 seconds:             
+Packet sent with a source address of FD00::702             
+!!!!!             
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms           
+SW4#ping ipv6 fd00::ff04:1a source fd00::0702   / ** R26                            
+Type escape sequence to abort.             
+Sending 5, 100-byte ICMP Echos to FD00::FF04:1A, timeout is 2 seconds:             
+Packet sent with a source address of FD00::702               
+!.!!!            
+Success rate is 80 percent (4/5), round-trip min/avg/max = 1/1/3 ms         
+SW4#ping ipv6 fd00::ff02:16 source fd00::0702   / ** R22                     
+Type escape sequence to abort.           
+Sending 5, 100-byte ICMP Echos to FD00::FF02:16, timeout is 2 seconds:            
+Packet sent with a source address of FD00::702           
+!!!!!            
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms           
+SW4#ping ipv6 fd00::ff03:15 source fd00::0702   / ** R21                            
+Type escape sequence to abort.              
+Sending 5, 100-byte ICMP Echos to FD00::FF03:15, timeout is 2 seconds:         
+Packet sent with a source address of FD00::702             
+!!!!!              
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms                
+                            
+/ **************end SW4 ********************************** /          
 
 
 
